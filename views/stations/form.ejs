@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<% const cancelPath = isEdit ? '/stations/' + station.id : '/stations'; %>
+<a class="back-link" href="<%= cancelPath %>"><span aria-hidden="true">←</span> <%= isEdit ? 'Station details' : 'All stations' %></a>
+<header class="page-heading form-heading">
+  <div>
+    <h1><%= title %></h1>
+    <p><%= isEdit ? 'Update the station’s location and operating status.' : 'Register a location where weather observations will be recorded.' %></p>
+  </div>
+</header>
+<form class="surface editor" method="POST" action="<%= isEdit ? cancelPath + '/edit' : '/stations' %>" novalidate>
+  <% if (Object.keys(errors).length) { %><p class="notice notice-error" role="alert">Check the highlighted fields and submit the form again.</p><% } %>
+  <fieldset>
+    <legend>Station details</legend>
+    <div class="field-grid">
+      <% [
+        ['name', 'Station name', '3–50 characters.', false, null],
+        ['location', 'Location', 'City, neighbourhood, or site name.', false, null],
+        ['latitude', 'Latitude (°)', 'Between −90 and 90.', false, 'decimal'],
+        ['longitude', 'Longitude (°)', 'Between −180 and 180.', false, 'decimal'],
+        ['elevation', 'Elevation (m)', 'Between −500 and 9,000.', true, 'decimal']
+      ].forEach(([name, label, hint, optional, inputmode]) => { %>
+        <%- include('../partials/field', { name, label, hint, optional, inputmode, type: 'text', value: station[name], error: errors[name] }) %>
+      <% }) %>
+      <div class="field">
+        <label for="status">Operating status</label>
+        <select id="status" name="status" required <% if (errors.status) { %>aria-invalid="true" aria-describedby="status-error"<% } %>>
+          <% if (!statuses.includes(station.status)) { %><option value="" selected disabled>Select a status</option><% } %>
+          <% statuses.forEach(st => { %><option value="<%= st %>" <%= station.status === st ? 'selected' : '' %>><%= st[0].toUpperCase() + st.slice(1) %></option><% }) %>
+        </select>
+        <% if (errors.status) { %><small id="status-error" class="field-error"><%= errors.status %></small><% } %>
+      </div>
+    </div>
+  </fieldset>
+  <div class="editor-actions button-group">
+    <a class="button button-outline" href="<%= cancelPath %>">Cancel</a>
+    <button class="button button-primary" type="submit"><%= isEdit ? 'Save changes' : 'Create station' %></button>
+  </div>
+</form>
+<%- include('../partials/footer') %>

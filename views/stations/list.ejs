@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+<header class="page-heading">
+  <div>
+    <h1>Stations</h1>
+    <p>Find a station, review its readings, or update its details.</p>
+  </div>
+</header>
+<section class="surface directory" aria-labelledby="directory-title">
+  <div class="section-heading">
+    <h2 id="directory-title">Station directory</h2>
+    <p><%= stations.length %> <%= stations.length === 1 ? 'station' : 'stations' %><%= q || status ? ' found' : '' %></p>
+  </div>
+  <form class="filter" method="GET" action="/stations" aria-label="Filter stations">
+    <label>Search
+      <input type="search" name="q" placeholder="Station name or location" value="<%= q %>">
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="">All statuses</option>
+        <% statuses.forEach(st => { %><option value="<%= st %>" <%= status === st ? 'selected' : '' %>><%= st[0].toUpperCase() + st.slice(1) %></option><% }) %>
+      </select>
+    </label>
+    <div class="button-group">
+      <button class="button button-primary" type="submit">Apply filters</button>
+      <% if (q || status) { %><a class="button button-outline" href="/stations">Clear</a><% } %>
+    </div>
+  </form>
+  <% if (!stations.length) { %>
+    <div class="empty-state">
+      <h3><%= q || status ? 'No stations match these filters' : 'No stations yet' %></h3>
+      <p><%= q || status ? 'Try another name, location, or status.' : 'Add a station to start recording observations.' %></p>
+    </div>
+  <% } else { %>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Station directory results">
+      <table>
+        <thead><tr><th scope="col">Station</th><th scope="col">Status</th><th scope="col">Latest temperature</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+          <% stations.forEach(s => { %>
+            <tr>
+              <th scope="row"><a class="table-name" href="/stations/<%= s.id %>"><%= s.name %></a><span class="table-subtitle"><%= s.location %></span></th>
+              <td><%- include('../partials/status', { status: s.status }) %></td>
+              <td><%= s.latest ? s.latest.temperature + ' °C' : '—' %></td>
+              <td>
+                <div class="button-group table-actions">
+                  <a class="button button-outline button-small" href="/stations/<%= s.id %>/edit" aria-label="Edit <%= s.name %>">Edit</a>
+                  <form method="POST" action="/stations/<%= s.id %>/delete" data-confirm="Delete this station and all its readings?">
+                    <button class="button button-danger button-small" type="submit" aria-label="Delete <%= s.name %>">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

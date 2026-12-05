@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<section class="surface error-page">
+  <p class="error-code"><%= status %></p>
+  <h1><%= status === 404 ? 'Page not found' : status >= 500 ? 'Something went wrong' : 'Request could not be processed' %></h1>
+  <p><%= message %></p>
+  <a class="button button-primary" href="/"><span aria-hidden="true">←</span> Back to overview</a>
+</section>
+<%- include('partials/footer') %>

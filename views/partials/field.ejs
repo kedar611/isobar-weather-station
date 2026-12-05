@@ -1,0 +1,10 @@
+<div class="field">
+  <label for="<%= name %>"><%= label %><% if (optional) { %> <span class="optional">Optional</span><% } %></label>
+  <input id="<%= name %>" type="<%= type %>" name="<%= name %>" value="<%= value ?? '' %>"
+    <% if (inputmode) { %>inputmode="<%= inputmode %>"<% } %>
+    <% if (!optional) { %>required<% } %>
+    <% if (error) { %>aria-invalid="true"<% } %>
+    <% if (hint || error) { %>aria-describedby="<%= [hint && name + '-hint', error && name + '-error'].filter(Boolean).join(' ') %>"<% } %>>
+  <% if (hint) { %><small class="field-hint" id="<%= name %>-hint"><%= hint %></small><% } %>
+  <% if (error) { %><small class="field-error" id="<%= name %>-error"><%= error %></small><% } %>
+</div>

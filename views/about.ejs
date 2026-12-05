@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<header class="page-heading">
+  <div>
+    <h1>About Isobar</h1>
+    <p>A Node.js and Express application for recording and reviewing weather observations.</p>
+  </div>
+</header>
+<div class="about-grid">
+  <section class="surface about-panel" aria-labelledby="workflow-title">
+    <div class="section-heading"><h2 id="workflow-title">Working with stations</h2></div>
+    <ol class="workflow">
+      <li><strong>Register a station</strong><p>Enter a name, location, coordinates, and operating status.</p></li>
+      <li><strong>Record an observation</strong><p>Log temperature, humidity, pressure, wind speed, and optional rainfall.</p></li>
+      <li><strong>Review conditions</strong><p>Use the overview for the latest data and each station’s history for earlier readings.</p></li>
+    </ol>
+  </section>
+  <section class="surface about-panel" aria-labelledby="api-title">
+    <div class="section-heading">
+      <h2 id="api-title">JSON API</h2>
+      <p>Read station data directly or check whether the server is responding.</p>
+    </div>
+    <div class="api-links">
+      <a href="/api/stations"><code>/api/stations</code><span aria-hidden="true">↗</span></a>
+      <a href="/api/health"><code>/api/health</code><span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</div>
+<%- include('partials/footer') %>

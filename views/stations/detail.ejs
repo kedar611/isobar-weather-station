@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<a class="back-link" href="/stations"><span aria-hidden="true">←</span> All stations</a>
+<header class="page-heading">
+  <div>
+    <div class="title-row"><h1><%= station.name %></h1><%- include('../partials/status', { status: station.status }) %></div>
+    <p><%= station.location %> · <%= station.latitude %>, <%= station.longitude %><%= station.elevation != null ? ' · ' + station.elevation + ' m elevation' : '' %></p>
+  </div>
+  <div class="button-group">
+    <a class="button button-outline" href="/stations/<%= station.id %>/edit">Edit station</a>
+    <a class="button button-primary" href="/stations/<%= station.id %>/readings/new"><span aria-hidden="true">+</span> Add reading</a>
+  </div>
+</header>
+<dl class="detail-metrics" aria-label="Station summary">
+  <% [['Readings', summary.count, ''], ['Avg. temperature', summary.avgTemp, '°C'], ['Avg. humidity', summary.avgHumidity, '%'], ['Avg. pressure', summary.avgPressure, 'hPa']].forEach(([label, value, unit]) => { %>
+    <div class="surface"><dt><%= label %></dt><dd><%= value %><% if (value !== '—' && unit) { %><small><%= unit %></small><% } %></dd></div>
+  <% }) %>
+</dl>
+<section class="surface history" aria-labelledby="readings-title">
+  <div class="section-heading">
+    <h2 id="readings-title">Observation history</h2>
+    <p>Readings are shown newest first in India Standard Time.</p>
+  </div>
+  <% if (!readings.length) { %>
+    <div class="empty-state">
+      <h3>No readings yet</h3>
+      <p>Record an observation to start tracking this station.</p>
+    </div>
+  <% } else { %>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Observation history table">
+      <table>
+        <thead><tr><th scope="col">Recorded time</th><th scope="col">Temp. (°C)</th><th scope="col">Humidity (%)</th><th scope="col">Pressure (hPa)</th><th scope="col">Wind (km/h)</th><th scope="col">Rain (mm)</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <% readings.forEach(r => { %>
+            <% const time = new Date(r.recordedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }); %>
+            <tr>
+              <th scope="row"><time datetime="<%= r.recordedAt %>"><%= time %></time></th>
+              <td><%= r.temperature %></td><td><%= r.humidity %></td><td><%= r.pressure %></td><td><%= r.windSpeed %></td><td><%= r.rainfall %></td>
+              <td>
+                <form method="POST" action="/stations/<%= station.id %>/readings/<%= r.id %>/delete" data-confirm="Delete this reading?">
+                  <button class="button button-danger button-small" type="submit" aria-label="Delete reading from <%= time %>">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<% const stationPath = '/stations/' + station.id; %>
+<a class="back-link" href="<%= stationPath %>"><span aria-hidden="true">←</span> <%= station.name %></a>
+<header class="page-heading form-heading">
+  <div>
+    <h1>Add reading</h1>
+    <p>Record a weather observation for <strong><%= station.name %></strong>.</p>
+  </div>
+</header>
+<form class="surface editor" method="POST" action="<%= stationPath %>/readings" novalidate>
+  <% if (Object.keys(errors).length) { %><p class="notice notice-error" role="alert">Check the highlighted fields and submit the form again.</p><% } %>
+  <fieldset>
+    <legend>Observation values</legend>
+    <div class="field-grid">
+      <% [
+        ['temperature', 'Temperature (°C)', 'Between −90 and 60.', false],
+        ['humidity', 'Humidity (%)', 'Between 0 and 100.', false],
+        ['pressure', 'Pressure (hPa)', 'Between 870 and 1,085.', false],
+        ['windSpeed', 'Wind speed (km/h)', 'Between 0 and 400.', false],
+        ['rainfall', 'Rainfall (mm)', 'Defaults to 0 mm.', true]
+      ].forEach(([name, label, hint, optional]) => { %>
+        <%- include('../partials/field', { name, label, hint, optional, inputmode: 'decimal', type: 'text', value: reading[name], error: errors[name] }) %>
+      <% }) %>
+      <%- include('../partials/field', {
+        name: 'recordedAt', label: 'Recorded time (IST)', hint: 'Defaults to the current time.', optional: true,
+        inputmode: null, type: 'datetime-local', value: reading.recordedAt, error: errors.recordedAt
+      }) %>
+    </div>
+  </fieldset>
+  <div class="editor-actions button-group">
+    <a class="button button-outline" href="<%= stationPath %>">Cancel</a>
+    <button class="button button-primary" type="submit">Save reading</button>
+  </div>
+</form>
+<%- include('../partials/footer') %>
